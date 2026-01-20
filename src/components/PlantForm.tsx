@@ -1,11 +1,10 @@
-
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { X, Leaf, Calendar, Thermometer, Home, TreePine } from "lucide-react";
+import { X, Sprout, Home, TreePine } from "lucide-react";
 import { Plant } from "@/pages/Index";
 
 interface PlantFormProps {
@@ -50,7 +49,7 @@ const PlantForm: React.FC<PlantFormProps> = ({ plant, onSubmit, onClose }) => {
       const plantedDate = new Date(formData.datePlanted);
       const today = new Date();
       if (plantedDate > today) {
-        newErrors.datePlanted = 'Planting date cannot be in the future';
+        newErrors.datePlanted = 'Date cannot be in the future';
       }
     }
 
@@ -58,15 +57,15 @@ const PlantForm: React.FC<PlantFormProps> = ({ plant, onSubmit, onClose }) => {
     const maxTemp = parseFloat(formData.maxTemperature);
 
     if (!formData.minTemperature || isNaN(minTemp)) {
-      newErrors.minTemperature = 'Minimum temperature is required';
+      newErrors.minTemperature = 'Required';
     }
 
     if (!formData.maxTemperature || isNaN(maxTemp)) {
-      newErrors.maxTemperature = 'Maximum temperature is required';
+      newErrors.maxTemperature = 'Required';
     }
 
     if (!isNaN(minTemp) && !isNaN(maxTemp) && minTemp >= maxTemp) {
-      newErrors.maxTemperature = 'Maximum temperature must be greater than minimum temperature';
+      newErrors.maxTemperature = 'Must be greater than min';
     }
 
     setErrors(newErrors);
@@ -96,59 +95,55 @@ const PlantForm: React.FC<PlantFormProps> = ({ plant, onSubmit, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fade-in">
-      <Card className="w-full max-w-md lg:max-w-lg shadow-premium border-0 animate-scale-in">
-        <CardHeader className="bg-gradient-primary text-white">
-          <CardTitle className="flex items-center justify-between font-playfair text-xl lg:text-2xl">
-            <div className="flex items-center space-x-3">
-              <div className="p-2 bg-white/20 rounded-lg">
-                <Leaf className="w-5 h-5 lg:w-6 lg:h-6" />
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 animate-fade-in">
+      <Card className="w-full max-w-md shadow-lg animate-scale-in">
+        <CardHeader className="border-b border-border">
+          <CardTitle className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center">
+                <Sprout className="w-4 h-4 text-primary" />
               </div>
-              <span>{plant ? 'Edit Plant' : 'Add New Plant'}</span>
+              <span className="text-lg">{plant ? 'Edit Plant' : 'Add Plant'}</span>
             </div>
-            <Button variant="ghost" size="sm" onClick={onClose} className="text-white hover:bg-white/20">
+            <Button variant="ghost" size="icon" onClick={onClose}>
               <X className="w-4 h-4" />
             </Button>
           </CardTitle>
         </CardHeader>
-        <CardContent className="p-4 lg:p-6">
-          <form onSubmit={handleSubmit} className="space-y-4 lg:space-y-6">
+        <CardContent className="p-6">
+          <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <Label htmlFor="name" className="text-base font-inter font-medium text-gray-800 flex items-center gap-2">
-                <Leaf className="w-4 h-4 text-emerald-600" />
-                Plant Name *
-              </Label>
+              <Label htmlFor="name" className="text-sm font-medium">Plant Name</Label>
               <Input
                 id="name"
                 value={formData.name}
                 onChange={(e) => handleInputChange('name', e.target.value)}
                 placeholder="Enter plant name"
-                className={`mt-2 h-12 border-2 rounded-xl transition-all duration-300 focus:ring-4 focus:ring-emerald-100 ${errors.name ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-emerald-500'}`}
+                className={`mt-1.5 ${errors.name ? 'border-destructive' : ''}`}
               />
-              {errors.name && (
-                <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
-                  <X className="w-3 h-3" />
-                  {errors.name}
-                </p>
-              )}
+              {errors.name && <p className="text-destructive text-xs mt-1">{errors.name}</p>}
             </div>
 
             <div>
-              <Label className="text-base font-inter font-medium text-gray-800">Plant Type *</Label>
+              <Label className="text-sm font-medium">Plant Type</Label>
               <RadioGroup
                 value={formData.type}
                 onValueChange={(value) => handleInputChange('type', value)}
-                className="flex gap-4 mt-3"
+                className="flex gap-4 mt-2"
               >
-                <div className="flex items-center space-x-2 p-3 border-2 border-gray-200 rounded-xl hover:border-emerald-300 transition-all duration-300">
-                  <RadioGroupItem value="indoor" id="indoor" className="text-emerald-600" />
+                <div className={`flex items-center gap-2 p-3 border rounded-lg cursor-pointer transition-colors ${
+                  formData.type === 'indoor' ? 'border-primary bg-primary/5' : 'border-border'
+                }`}>
+                  <RadioGroupItem value="indoor" id="indoor" />
                   <Label htmlFor="indoor" className="flex items-center gap-2 cursor-pointer">
                     <Home className="w-4 h-4 text-blue-600" />
                     Indoor
                   </Label>
                 </div>
-                <div className="flex items-center space-x-2 p-3 border-2 border-gray-200 rounded-xl hover:border-emerald-300 transition-all duration-300">
-                  <RadioGroupItem value="outdoor" id="outdoor" className="text-emerald-600" />
+                <div className={`flex items-center gap-2 p-3 border rounded-lg cursor-pointer transition-colors ${
+                  formData.type === 'outdoor' ? 'border-primary bg-primary/5' : 'border-border'
+                }`}>
+                  <RadioGroupItem value="outdoor" id="outdoor" />
                   <Label htmlFor="outdoor" className="flex items-center gap-2 cursor-pointer">
                     <TreePine className="w-4 h-4 text-green-600" />
                     Outdoor
@@ -158,82 +153,50 @@ const PlantForm: React.FC<PlantFormProps> = ({ plant, onSubmit, onClose }) => {
             </div>
 
             <div>
-              <Label htmlFor="datePlanted" className="text-base font-inter font-medium text-gray-800 flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-emerald-600" />
-                Date Planted *
-              </Label>
+              <Label htmlFor="datePlanted" className="text-sm font-medium">Date Planted</Label>
               <Input
                 id="datePlanted"
                 type="date"
                 value={formData.datePlanted}
                 onChange={(e) => handleInputChange('datePlanted', e.target.value)}
-                className={`mt-2 h-12 border-2 rounded-xl transition-all duration-300 focus:ring-4 focus:ring-emerald-100 ${errors.datePlanted ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-emerald-500'}`}
+                className={`mt-1.5 ${errors.datePlanted ? 'border-destructive' : ''}`}
               />
-              {errors.datePlanted && (
-                <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
-                  <X className="w-3 h-3" />
-                  {errors.datePlanted}
-                </p>
-              )}
+              {errors.datePlanted && <p className="text-destructive text-xs mt-1">{errors.datePlanted}</p>}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="minTemperature" className="text-base font-inter font-medium text-gray-800 flex items-center gap-2">
-                  <Thermometer className="w-4 h-4 text-blue-600" />
-                  Min Temp (°C) *
-                </Label>
+                <Label htmlFor="minTemperature" className="text-sm font-medium">Min Temp (°C)</Label>
                 <Input
                   id="minTemperature"
                   type="number"
                   value={formData.minTemperature}
                   onChange={(e) => handleInputChange('minTemperature', e.target.value)}
-                  placeholder="e.g., 15"
-                  className={`mt-2 h-12 border-2 rounded-xl transition-all duration-300 focus:ring-4 focus:ring-emerald-100 ${errors.minTemperature ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-emerald-500'}`}
+                  placeholder="15"
+                  className={`mt-1.5 ${errors.minTemperature ? 'border-destructive' : ''}`}
                 />
-                {errors.minTemperature && (
-                  <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
-                    <X className="w-3 h-3" />
-                    {errors.minTemperature}
-                  </p>
-                )}
+                {errors.minTemperature && <p className="text-destructive text-xs mt-1">{errors.minTemperature}</p>}
               </div>
 
               <div>
-                <Label htmlFor="maxTemperature" className="text-base font-inter font-medium text-gray-800 flex items-center gap-2">
-                  <Thermometer className="w-4 h-4 text-orange-600" />
-                  Max Temp (°C) *
-                </Label>
+                <Label htmlFor="maxTemperature" className="text-sm font-medium">Max Temp (°C)</Label>
                 <Input
                   id="maxTemperature"
                   type="number"
                   value={formData.maxTemperature}
                   onChange={(e) => handleInputChange('maxTemperature', e.target.value)}
-                  placeholder="e.g., 25"
-                  className={`mt-2 h-12 border-2 rounded-xl transition-all duration-300 focus:ring-4 focus:ring-emerald-100 ${errors.maxTemperature ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-emerald-500'}`}
+                  placeholder="25"
+                  className={`mt-1.5 ${errors.maxTemperature ? 'border-destructive' : ''}`}
                 />
-                {errors.maxTemperature && (
-                  <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
-                    <X className="w-3 h-3" />
-                    {errors.maxTemperature}
-                  </p>
-                )}
+                {errors.maxTemperature && <p className="text-destructive text-xs mt-1">{errors.maxTemperature}</p>}
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3 pt-4">
-              <Button 
-                type="submit" 
-                className="flex-1 h-12 bg-gradient-primary text-white font-inter font-semibold rounded-xl shadow-lg hover:shadow-premium transition-all duration-300 hover:scale-105"
-              >
-                {plant ? 'Update Plant' : 'Add Plant'}
+            <div className="flex gap-3 pt-2">
+              <Button type="submit" className="flex-1 bg-primary hover:bg-primary/90">
+                {plant ? 'Update' : 'Add Plant'}
               </Button>
-              <Button 
-                type="button" 
-                variant="outline" 
-                onClick={onClose}
-                className="h-12 border-2 rounded-xl font-inter font-medium transition-all duration-300 hover:scale-105"
-              >
+              <Button type="button" variant="outline" onClick={onClose}>
                 Cancel
               </Button>
             </div>
