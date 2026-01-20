@@ -1,10 +1,9 @@
-
 import React, { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Plant, MaintenanceActivity } from "@/pages/Index";
-import { Calendar, Activity, FileText } from "lucide-react";
+import { Calendar, Activity, FileText, Search } from "lucide-react";
 
 interface MaintenanceHistoryProps {
   plants: Plant[];
@@ -59,14 +58,14 @@ const MaintenanceHistory: React.FC<MaintenanceHistoryProps> = ({
   return (
     <div className="space-y-6">
       {/* Filters */}
-      <div className="grid md:grid-cols-2 gap-4">
+      <div className="grid sm:grid-cols-2 gap-4">
         <div>
-          <Label htmlFor="plantFilter">Filter by Plant</Label>
+          <Label htmlFor="plantFilter" className="text-sm font-medium">Filter by Plant</Label>
           <select
             id="plantFilter"
             value={selectedPlantId}
             onChange={(e) => setSelectedPlantId(e.target.value)}
-            className="w-full p-2 border border-gray-300 rounded-md"
+            className="mt-1.5 w-full h-10 px-3 border border-input rounded-lg bg-background text-sm"
           >
             <option value="">All Plants</option>
             {plants.map((plant) => (
@@ -78,97 +77,88 @@ const MaintenanceHistory: React.FC<MaintenanceHistoryProps> = ({
         </div>
 
         <div>
-          <Label htmlFor="searchTerm">Search Activities</Label>
-          <Input
-            id="searchTerm"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search by activity, notes, or plant name..."
-          />
+          <Label htmlFor="searchTerm" className="text-sm font-medium">Search</Label>
+          <div className="relative mt-1.5">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input
+              id="searchTerm"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search activities..."
+              className="pl-9"
+            />
+          </div>
         </div>
       </div>
 
-      {/* Statistics */}
-      <div className="grid md:grid-cols-3 gap-4">
-        <Card>
+      {/* Stats */}
+      <div className="grid grid-cols-3 gap-4">
+        <Card className="border border-border">
           <CardContent className="p-4 text-center">
-            <div className="text-2xl font-bold text-green-600">
-              {filteredActivities.length}
-            </div>
-            <div className="text-sm text-gray-600">Total Activities</div>
+            <p className="text-2xl font-bold text-primary">{filteredActivities.length}</p>
+            <p className="text-xs text-muted-foreground">Activities</p>
           </CardContent>
         </Card>
-
-        <Card>
+        <Card className="border border-border">
           <CardContent className="p-4 text-center">
-            <div className="text-2xl font-bold text-blue-600">
-              {new Set(filteredActivities.map(a => a.plantId)).size}
-            </div>
-            <div className="text-sm text-gray-600">Plants Maintained</div>
+            <p className="text-2xl font-bold text-primary">{new Set(filteredActivities.map(a => a.plantId)).size}</p>
+            <p className="text-xs text-muted-foreground">Plants</p>
           </CardContent>
         </Card>
-
-        <Card>
+        <Card className="border border-border">
           <CardContent className="p-4 text-center">
-            <div className="text-2xl font-bold text-purple-600">
+            <p className="text-2xl font-bold text-primary">
               {filteredActivities.filter(a => {
                 const activityDate = new Date(a.date);
                 const lastWeek = new Date();
                 lastWeek.setDate(lastWeek.getDate() - 7);
                 return activityDate >= lastWeek;
               }).length}
-            </div>
-            <div className="text-sm text-gray-600">This Week</div>
+            </p>
+            <p className="text-xs text-muted-foreground">This Week</p>
           </CardContent>
         </Card>
       </div>
 
       {/* Activity List */}
-      <div className="space-y-4">
+      <div className="space-y-3">
         {filteredActivities.length === 0 ? (
-          <Card>
-            <CardContent className="p-8 text-center text-gray-500">
-              <Activity className="w-12 h-12 mx-auto mb-4 opacity-50" />
-              <p className="text-lg">No maintenance activities found</p>
-              <p>Try adjusting your filters or log some activities first!</p>
-            </CardContent>
-          </Card>
+          <div className="text-center py-12">
+            <Activity className="w-12 h-12 mx-auto mb-4 text-muted-foreground/50" />
+            <p className="text-muted-foreground">No activities found</p>
+          </div>
         ) : (
           filteredActivities
             .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-            .map((activity) => (
-              <Card key={activity.id} className="hover:shadow-md transition-shadow">
+            .map((activity, index) => (
+              <Card 
+                key={activity.id} 
+                className="border border-border hover:shadow-sm transition-shadow animate-slide-up"
+                style={{ animationDelay: `${index * 0.03}s` }}
+              >
                 <CardContent className="p-4">
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex items-center gap-3">
-                      <span className="text-2xl">
-                        {getActivityIcon(activity.activity)}
-                      </span>
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-start gap-3">
+                      <span className="text-xl">{getActivityIcon(activity.activity)}</span>
                       <div>
-                        <h4 className="font-semibold text-lg">{activity.activity}</h4>
-                        <p className="text-green-700 font-medium">
+                        <h4 className="font-medium text-foreground">{activity.activity}</h4>
+                        <p className="text-sm text-primary">
                           {getPlantName(activity.plantId)}
-                          <span className="text-sm text-gray-500 ml-2">
-                            ({getPlantType(activity.plantId)})
-                          </span>
+                          <span className="text-muted-foreground ml-1">({getPlantType(activity.plantId)})</span>
                         </p>
+                        {activity.notes && (
+                          <p className="text-sm text-muted-foreground mt-2 flex items-start gap-1">
+                            <FileText className="w-3 h-3 mt-0.5 shrink-0" />
+                            {activity.notes}
+                          </p>
+                        )}
                       </div>
                     </div>
-                    <div className="flex items-center gap-1 text-sm text-gray-600">
-                      <Calendar className="w-4 h-4" />
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground whitespace-nowrap">
+                      <Calendar className="w-3 h-3" />
                       {formatDate(activity.date)}
                     </div>
                   </div>
-
-                  {activity.notes && (
-                    <div className="bg-gray-50 p-3 rounded-md">
-                      <div className="flex items-center gap-2 mb-1">
-                        <FileText className="w-4 h-4 text-gray-500" />
-                        <span className="text-sm font-medium text-gray-700">Notes:</span>
-                      </div>
-                      <p className="text-sm text-gray-600">{activity.notes}</p>
-                    </div>
-                  )}
                 </CardContent>
               </Card>
             ))
