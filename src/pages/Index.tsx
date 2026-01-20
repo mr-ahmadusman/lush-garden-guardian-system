@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
-import { Plus, Sprout, Activity, BarChart3, Settings } from "lucide-react";
+import { Plus, Sprout, Activity, BarChart3, Settings, Leaf, Heart, Github, Twitter } from "lucide-react";
 import PlantForm from "@/components/PlantForm";
 import MaintenanceForm from "@/components/MaintenanceForm";
 import PlantList from "@/components/PlantList";
@@ -67,7 +67,7 @@ const Index = () => {
     };
     setPlants([...plants, newPlant]);
     toast({
-      title: "Success",
+      title: "✓ Success",
       description: "Plant added successfully!",
     });
   };
@@ -82,7 +82,7 @@ const Index = () => {
     );
     setPlants(updatedPlants);
     toast({
-      title: "Success",
+      title: "✓ Success",
       description: "Plant updated successfully!",
     });
   };
@@ -91,7 +91,7 @@ const Index = () => {
     setPlants(plants.filter(plant => plant.id !== plantId));
     setMaintenanceActivities(maintenanceActivities.filter(activity => activity.plantId !== plantId));
     toast({
-      title: "Success",
+      title: "✓ Success",
       description: "Plant deleted successfully!",
     });
   };
@@ -101,7 +101,7 @@ const Index = () => {
     if (!plant) {
       toast({
         title: "Error",
-        description: "Plant not found in database!",
+        description: "Plant not found!",
         variant: "destructive",
       });
       return;
@@ -113,8 +113,8 @@ const Index = () => {
     };
     setMaintenanceActivities([...maintenanceActivities, newActivity]);
     toast({
-      title: "Success",
-      description: "Maintenance activity logged successfully!",
+      title: "✓ Success",
+      description: "Activity logged successfully!",
     });
   };
 
@@ -129,29 +129,35 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen flex flex-col gradient-bg">
       {/* Header */}
-      <header className="bg-card border-b border-border sticky top-0 z-40">
+      <header className="bg-white/80 backdrop-blur-md border-b border-border sticky top-0 z-40 animate-slide-down">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
-                <Sprout className="w-5 h-5 text-primary-foreground" />
+              <div className="w-11 h-11 gradient-primary rounded-xl flex items-center justify-center shadow-lg animate-float">
+                <Leaf className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-lg sm:text-xl font-semibold text-foreground">PlantPro</h1>
+                <h1 className="text-xl sm:text-2xl font-bold text-foreground">PlantPro</h1>
                 <p className="text-xs sm:text-sm text-muted-foreground hidden sm:block">Plant Management System</p>
               </div>
             </div>
             
             {/* Stats */}
-            <div className="flex items-center gap-4 sm:gap-6">
-              <div className="text-center">
-                <p className="text-lg sm:text-xl font-bold text-primary">{plants.length}</p>
+            <div className="flex items-center gap-6">
+              <div className="text-center animate-bounce-in" style={{ animationDelay: '0.1s' }}>
+                <div className="flex items-center justify-center gap-1">
+                  <Sprout className="w-4 h-4 text-primary" />
+                  <p className="text-xl sm:text-2xl font-bold text-primary">{plants.length}</p>
+                </div>
                 <p className="text-xs text-muted-foreground">Plants</p>
               </div>
-              <div className="text-center hidden sm:block">
-                <p className="text-lg sm:text-xl font-bold text-primary">{maintenanceActivities.length}</p>
+              <div className="text-center animate-bounce-in hidden sm:block" style={{ animationDelay: '0.2s' }}>
+                <div className="flex items-center justify-center gap-1">
+                  <Activity className="w-4 h-4 text-accent" />
+                  <p className="text-xl sm:text-2xl font-bold text-accent">{maintenanceActivities.length}</p>
+                </div>
                 <p className="text-xs text-muted-foreground">Activities</p>
               </div>
             </div>
@@ -160,21 +166,22 @@ const Index = () => {
       </header>
 
       {/* Navigation */}
-      <nav className="bg-card border-b border-border">
+      <nav className="bg-white/60 backdrop-blur-sm border-b border-border">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="flex gap-1 overflow-x-auto py-2">
-            {navItems.map((item) => (
+          <div className="flex gap-1 overflow-x-auto py-3 scrollbar-hide">
+            {navItems.map((item, index) => (
               <Button
                 key={item.id}
                 variant={activeTab === item.id ? 'default' : 'ghost'}
                 onClick={() => setActiveTab(item.id as typeof activeTab)}
-                className={`flex items-center gap-2 px-4 py-2 whitespace-nowrap transition-all ${
+                className={`flex items-center gap-2 px-4 sm:px-6 py-2.5 whitespace-nowrap transition-all duration-300 animate-fade-in ${
                   activeTab === item.id 
-                    ? 'bg-primary text-primary-foreground' 
-                    : 'text-muted-foreground hover:text-foreground'
+                    ? 'gradient-primary text-white shadow-lg shadow-primary/30' 
+                    : 'text-muted-foreground hover:text-foreground hover:bg-primary/5'
                 }`}
+                style={{ animationDelay: `${index * 0.1}s` }}
               >
-                <item.icon className="w-4 h-4" />
+                <item.icon className={`w-4 h-4 ${activeTab === item.id ? 'animate-pulse-soft' : ''}`} />
                 <span className="text-sm font-medium">{item.label}</span>
               </Button>
             ))}
@@ -183,17 +190,17 @@ const Index = () => {
       </nav>
 
       {/* Main Content */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+      <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8">
         {activeTab === 'plants' && (
           <div className="space-y-6 animate-fade-in">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-xl font-semibold text-foreground">Plant Management</h2>
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div className="animate-slide-up">
+                <h2 className="text-2xl font-bold text-foreground">Plant Management</h2>
                 <p className="text-sm text-muted-foreground">Manage your plant inventory</p>
               </div>
               <Button 
                 onClick={() => setIsFormOpen(true)}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground"
+                className="gradient-primary text-white shadow-lg shadow-primary/30 hover:shadow-xl hover:shadow-primary/40 transition-all duration-300 hover-lift animate-bounce-in"
               >
                 <Plus className="w-4 h-4 mr-2" />
                 Add Plant
@@ -210,10 +217,12 @@ const Index = () => {
 
         {activeTab === 'maintenance' && (
           <div className="animate-fade-in">
-            <Card className="border border-border shadow-sm">
-              <CardHeader className="border-b border-border bg-muted/30">
+            <Card className="border border-border shadow-lg hover-lift bg-white/80 backdrop-blur-sm overflow-hidden">
+              <CardHeader className="border-b border-border bg-gradient-to-r from-primary/5 to-accent/5">
                 <CardTitle className="flex items-center gap-3 text-lg">
-                  <Settings className="w-5 h-5 text-primary" />
+                  <div className="w-10 h-10 gradient-primary rounded-lg flex items-center justify-center">
+                    <Settings className="w-5 h-5 text-white" />
+                  </div>
                   Log Maintenance Activity
                 </CardTitle>
               </CardHeader>
@@ -229,39 +238,19 @@ const Index = () => {
 
         {activeTab === 'history' && (
           <div className="animate-fade-in">
-            <Card className="border border-border shadow-sm">
-              <CardHeader className="border-b border-border bg-muted/30">
-                <CardTitle className="flex items-center gap-3 text-lg">
-                  <Activity className="w-5 h-5 text-primary" />
-                  Maintenance History
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-6">
-                <MaintenanceHistory
-                  plants={plants}
-                  maintenanceActivities={maintenanceActivities}
-                />
-              </CardContent>
-            </Card>
+            <MaintenanceHistory
+              plants={plants}
+              maintenanceActivities={maintenanceActivities}
+            />
           </div>
         )}
 
         {activeTab === 'reports' && (
           <div className="animate-fade-in">
-            <Card className="border border-border shadow-sm">
-              <CardHeader className="border-b border-border bg-muted/30">
-                <CardTitle className="flex items-center gap-3 text-lg">
-                  <BarChart3 className="w-5 h-5 text-primary" />
-                  Analytics & Reports
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-6">
-                <PlantReport
-                  plants={plants}
-                  maintenanceActivities={maintenanceActivities}
-                />
-              </CardContent>
-            </Card>
+            <PlantReport
+              plants={plants}
+              maintenanceActivities={maintenanceActivities}
+            />
           </div>
         )}
 
@@ -274,6 +263,29 @@ const Index = () => {
           />
         )}
       </main>
+
+      {/* Footer */}
+      <footer className="bg-white/80 backdrop-blur-md border-t border-border mt-auto">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Leaf className="w-4 h-4 text-primary" />
+              <span>PlantPro © 2024</span>
+            </div>
+            <div className="flex items-center gap-1 text-sm text-muted-foreground">
+              Made with <Heart className="w-4 h-4 text-accent mx-1 animate-pulse-soft" /> for plant lovers
+            </div>
+            <div className="flex items-center gap-4">
+              <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
+                <Github className="w-5 h-5" />
+              </a>
+              <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
+                <Twitter className="w-5 h-5" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 };

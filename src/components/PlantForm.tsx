@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { X, Sprout, Home, TreePine } from "lucide-react";
+import { X, Sprout, Home, TreePine, Leaf } from "lucide-react";
 import { Plant } from "@/pages/Index";
 
 interface PlantFormProps {
@@ -95,18 +95,19 @@ const PlantForm: React.FC<PlantFormProps> = ({ plant, onSubmit, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 animate-fade-in">
-      <Card className="w-full max-w-md shadow-lg animate-scale-in">
-        <CardHeader className="border-b border-border">
+    <div className="fixed inset-0 bg-foreground/30 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fade-in">
+      <Card className="w-full max-w-md shadow-2xl animate-scale-in bg-white border-0 overflow-hidden">
+        <div className="h-1.5 gradient-primary" />
+        <CardHeader className="border-b border-border bg-gradient-to-r from-primary/5 to-accent/5">
           <CardTitle className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center">
-                <Sprout className="w-4 h-4 text-primary" />
+              <div className="w-10 h-10 gradient-primary rounded-lg flex items-center justify-center shadow-md">
+                <Leaf className="w-5 h-5 text-white" />
               </div>
-              <span className="text-lg">{plant ? 'Edit Plant' : 'Add Plant'}</span>
+              <span className="text-lg font-semibold">{plant ? 'Edit Plant' : 'Add New Plant'}</span>
             </div>
-            <Button variant="ghost" size="icon" onClick={onClose}>
-              <X className="w-4 h-4" />
+            <Button variant="ghost" size="icon" onClick={onClose} className="hover:bg-accent/10 hover:text-accent">
+              <X className="w-5 h-5" />
             </Button>
           </CardTitle>
         </CardHeader>
@@ -119,7 +120,7 @@ const PlantForm: React.FC<PlantFormProps> = ({ plant, onSubmit, onClose }) => {
                 value={formData.name}
                 onChange={(e) => handleInputChange('name', e.target.value)}
                 placeholder="Enter plant name"
-                className={`mt-1.5 ${errors.name ? 'border-destructive' : ''}`}
+                className={`mt-1.5 h-11 ${errors.name ? 'border-destructive focus-visible:ring-destructive' : 'focus-visible:ring-primary'}`}
               />
               {errors.name && <p className="text-destructive text-xs mt-1">{errors.name}</p>}
             </div>
@@ -131,22 +132,22 @@ const PlantForm: React.FC<PlantFormProps> = ({ plant, onSubmit, onClose }) => {
                 onValueChange={(value) => handleInputChange('type', value)}
                 className="flex gap-4 mt-2"
               >
-                <div className={`flex items-center gap-2 p-3 border rounded-lg cursor-pointer transition-colors ${
-                  formData.type === 'indoor' ? 'border-primary bg-primary/5' : 'border-border'
+                <div className={`flex-1 flex items-center gap-3 p-4 border-2 rounded-xl cursor-pointer transition-all duration-300 ${
+                  formData.type === 'indoor' ? 'border-primary bg-primary/5 shadow-md' : 'border-border hover:border-primary/50'
                 }`}>
-                  <RadioGroupItem value="indoor" id="indoor" />
-                  <Label htmlFor="indoor" className="flex items-center gap-2 cursor-pointer">
-                    <Home className="w-4 h-4 text-blue-600" />
-                    Indoor
+                  <RadioGroupItem value="indoor" id="indoor" className="text-primary" />
+                  <Label htmlFor="indoor" className="flex items-center gap-2 cursor-pointer flex-1">
+                    <Home className="w-5 h-5 text-primary" />
+                    <span className="font-medium">Indoor</span>
                   </Label>
                 </div>
-                <div className={`flex items-center gap-2 p-3 border rounded-lg cursor-pointer transition-colors ${
-                  formData.type === 'outdoor' ? 'border-primary bg-primary/5' : 'border-border'
+                <div className={`flex-1 flex items-center gap-3 p-4 border-2 rounded-xl cursor-pointer transition-all duration-300 ${
+                  formData.type === 'outdoor' ? 'border-accent bg-accent/5 shadow-md' : 'border-border hover:border-accent/50'
                 }`}>
-                  <RadioGroupItem value="outdoor" id="outdoor" />
-                  <Label htmlFor="outdoor" className="flex items-center gap-2 cursor-pointer">
-                    <TreePine className="w-4 h-4 text-green-600" />
-                    Outdoor
+                  <RadioGroupItem value="outdoor" id="outdoor" className="text-accent" />
+                  <Label htmlFor="outdoor" className="flex items-center gap-2 cursor-pointer flex-1">
+                    <TreePine className="w-5 h-5 text-accent" />
+                    <span className="font-medium">Outdoor</span>
                   </Label>
                 </div>
               </RadioGroup>
@@ -159,7 +160,7 @@ const PlantForm: React.FC<PlantFormProps> = ({ plant, onSubmit, onClose }) => {
                 type="date"
                 value={formData.datePlanted}
                 onChange={(e) => handleInputChange('datePlanted', e.target.value)}
-                className={`mt-1.5 ${errors.datePlanted ? 'border-destructive' : ''}`}
+                className={`mt-1.5 h-11 ${errors.datePlanted ? 'border-destructive' : ''}`}
               />
               {errors.datePlanted && <p className="text-destructive text-xs mt-1">{errors.datePlanted}</p>}
             </div>
@@ -173,7 +174,7 @@ const PlantForm: React.FC<PlantFormProps> = ({ plant, onSubmit, onClose }) => {
                   value={formData.minTemperature}
                   onChange={(e) => handleInputChange('minTemperature', e.target.value)}
                   placeholder="15"
-                  className={`mt-1.5 ${errors.minTemperature ? 'border-destructive' : ''}`}
+                  className={`mt-1.5 h-11 ${errors.minTemperature ? 'border-destructive' : ''}`}
                 />
                 {errors.minTemperature && <p className="text-destructive text-xs mt-1">{errors.minTemperature}</p>}
               </div>
@@ -186,17 +187,25 @@ const PlantForm: React.FC<PlantFormProps> = ({ plant, onSubmit, onClose }) => {
                   value={formData.maxTemperature}
                   onChange={(e) => handleInputChange('maxTemperature', e.target.value)}
                   placeholder="25"
-                  className={`mt-1.5 ${errors.maxTemperature ? 'border-destructive' : ''}`}
+                  className={`mt-1.5 h-11 ${errors.maxTemperature ? 'border-destructive' : ''}`}
                 />
                 {errors.maxTemperature && <p className="text-destructive text-xs mt-1">{errors.maxTemperature}</p>}
               </div>
             </div>
 
-            <div className="flex gap-3 pt-2">
-              <Button type="submit" className="flex-1 bg-primary hover:bg-primary/90">
-                {plant ? 'Update' : 'Add Plant'}
+            <div className="flex gap-3 pt-3">
+              <Button 
+                type="submit" 
+                className="flex-1 h-11 gradient-primary text-white shadow-lg shadow-primary/30 hover:shadow-xl transition-all duration-300"
+              >
+                {plant ? 'Update Plant' : 'Add Plant'}
               </Button>
-              <Button type="button" variant="outline" onClick={onClose}>
+              <Button 
+                type="button" 
+                variant="outline" 
+                onClick={onClose}
+                className="h-11 px-6 hover:bg-muted"
+              >
                 Cancel
               </Button>
             </div>
